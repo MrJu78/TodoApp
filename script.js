@@ -20,7 +20,9 @@ const list = document.getElementById("todo-list");
 const counter = document.getElementById("counter");
 const clearBtn = document.getElementById("clear-completed");
 // Vérification rapide : décommente pour t'assurer qu'aucun n'est null.
-// console.log(form, input, errorMessage, list, counter, clearBtn);
+
+// i wrote nothing, just removed the // before consol.log
+console.log(form, input, errorMessage, list, counter, clearBtn);
 
 
 // ---------- Étape 2 : Fonctions de validation (FOURNI – exemple) ----------
@@ -37,6 +39,7 @@ function hideError() {
   input.classList.remove("invalid");
 }
 
+// nothing to write here, createTodoItem already exist in Étape 3
 
 // ---------- Étape 3 : Construire une tâche (À MOITIÉ FAIT) ----------
 // createTodoItem retourne un <li> avec cette structure :
@@ -50,41 +53,42 @@ function hideError() {
 // N'utilise PAS innerHTML avec le texte de l'utilisateur (voir question bonus 1 dans SUJET.md).
 function createTodoItem(text, completed = false) {
   const li = document.createElement("li");
-  // TODO : si `completed` est vrai, ajoute la classe "completed" au li (classList.add)
-
   const checkbox = document.createElement("input");
-  checkbox.type = "checkbox";
-  // TODO : règle checkbox.checked pour qu'elle corresponde à `completed`
-
   const span = document.createElement("span");
+  const deleteBtn = document.createElement("button");
+  if (completed) {
+    li.classList.add("completed");
+  }
+  checkbox.type = "checkbox";
+  checkbox.checked = completed;
   span.className = "todo-text";
-  // TODO : mets `text` dans le span (utilise textContent, pas innerHTML)
-
-  // TODO : crée le <button> de suppression :
-  //   - className "delete-btn"
-  //   - type "button"
-  //   - textContent "✕"
-
-  // TODO : ajoute la checkbox, le span et le bouton au li (li.append(...))
-
+  span.textContent = text;
+  deleteBtn.className = "delete-btn";
+  deleteBtn.type = "button";
+  deleteBtn.textContent = "✕";
+  li.append(checkbox, span, deleteBtn);
   return li;
 }
 
 
 // ---------- Étape 4 : Gérer la soumission du formulaire (structure fournie) ----------
+
 form.addEventListener("submit", (event) => {
-  // TODO : appelle event.preventDefault() pour éviter le rechargement de la page
-
-  // TODO : lis input.value et nettoie-le avec trim()
-
-  // TODO : si le texte est vide -> showError("Veuillez saisir une tâche.") puis return
-
-  // TODO : sinon :
-  //   1. hideError()
-  //   2. crée la tâche avec createTodoItem(...) et ajoute-la à `list` (appendChild)
-  //   3. vide l'input (input.value = "") et redonne-lui le focus (input.focus())
-  //   4. updateCounter() et saveTodos()
+  event.preventDefault();
+  const text = input.value.trim();
+  const todoItem = createTodoItem(text, false);
+  if (text === "") {
+    showError("Veuillez saisir une tâche.");
+    return;
+  }
+  hideError();
+  list.appendChild(todoItem);
+  input.value = "";
+  input.focus();
+  updateCounter();
+  saveTodos();
 });
+
 
 
 // ---------- Étape 5 : Terminer / supprimer une tâche (structure fournie) ----------
@@ -92,36 +96,42 @@ form.addEventListener("submit", (event) => {
 // event.target est l'élément sur lequel on a réellement cliqué.
 
 list.addEventListener("click", (event) => {
-  // TODO : si event.target a la classe "delete-btn" (classList.contains) :
-  //   1. supprime son <li> parent  ->  event.target.closest("li").remove()
-  //   2. updateCounter() et saveTodos()
+  if (event.target.classList.contains("delete-btn")) {
+    event.target.closest("li").remove();
+    updateCounter();
+    saveTodos();
+  }
 });
-
 list.addEventListener("change", (event) => {
-  // TODO : si event.target est une checkbox (event.target.type === "checkbox") :
-  //   1. bascule la classe "completed" sur son <li> :
-  //        event.target.closest("li").classList.toggle("completed", event.target.checked)
-  //   2. updateCounter() et saveTodos()
+  if (event.target.type === "checkbox") {
+    event.target.closest("li").classList.toggle("completed", event.target.checked);
+    updateCounter();
+    saveTodos();
+  }
 });
 
 
 // ---------- Étape 6 : Le compteur (À MOITIÉ FAIT) ----------
 // Doit afficher par exemple "3 tâches restantes", "1 tâche restante", "0 tâche restante".
 function updateCounter() {
-  // Nombre de tâches NON terminées :
   const remaining = list.querySelectorAll("li:not(.completed)").length;
-
-  // TODO : écris le texte dans `counter` (textContent).
-  //        Utilise "tâche restante" quand remaining vaut 0 ou 1, "tâches restantes" sinon.
+  if (remaining > 1) {
+    counter.textContent = remaining + " tâches restantes";
+  } else {
+    counter.textContent = remaining + " tâche restante";
+  }
 }
 
 
 // ---------- Étape 7 : Supprimer les tâches terminées (structure fournie) ----------
 clearBtn.addEventListener("click", () => {
-  // TODO : sélectionne tous les li.completed (querySelectorAll) et supprime-les un par un
-  //        (forEach + remove())
+  const completedTasks = list.querySelectorAll("li.completed");
 
-  // TODO : updateCounter() et saveTodos()
+  completedTasks.forEach((task) => {
+    task.remove();
+  });
+  updateCounter();
+  saveTodos();
 });
 
 
@@ -132,24 +142,29 @@ clearBtn.addEventListener("click", () => {
 // Vérifie le résultat dans DevTools > Application > Local Storage.
 
 function saveTodos() {
-  // Construis un tableau du type : [{ text: "Acheter du lait", completed: false }, ...]
   const todos = [];
 
-  // TODO : parcours list.querySelectorAll("li") et, pour chaque <li>, ajoute un objet (push) :
-  //   text      -> le texte de son élément ".todo-text"
-  //   completed -> le <li> a-t-il la classe "completed" ?
-
-  // TODO : sauvegarde-le : localStorage.setItem(STORAGE_KEY, JSON.stringify(todos))
+  list.querySelectorAll("li").forEach((li) => {
+    todos.push({
+      text: li.querySelector(".todo-text").textContent,
+      completed: li.classList.contains("completed")
+    });
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
 }
 
 function loadTodos() {
   const raw = localStorage.getItem(STORAGE_KEY);
-  if (raw === null) return; // rien n'a encore été sauvegardé
-
-  // TODO : JSON.parse(raw) redonne le tableau d'objets { text, completed }.
-  //        Pour chaque objet, ajoute createTodoItem(text, completed) à `list`.
-  //        Entoure le parsing d'un try/catch : des données corrompues ne doivent pas
-  //        faire planter l'appli (affiche l'erreur avec console.error et supprime la clé).
+  if (raw === null) return;
+  try {
+    const todos = JSON.parse(raw);
+    todos.forEach((todo) => {
+      list.appendChild(createTodoItem(todo.text, todo.completed));
+    });
+  } catch (error) {
+    console.error("Erreur lors du chargement des tâches :", error);
+    localStorage.removeItem(STORAGE_KEY);
+  }
 }
 
 
