@@ -3,7 +3,7 @@
 To-Do App
 Description: C'est une application qui permet de créer et de gérer une liste de tâches.
 
-Démo: Lien du site : À ajouter.
+Démo: Lien du site : https://github.com/MrJu78/TodoApp.git
 
 Fonctionnalités:
 Ajouter une tâche.
